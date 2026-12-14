@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نمار | الدفع الذاتي</title>
+<style>
+:root{--blue:#566d83;--cream:#f8e8c4;--brown:#38291f;--white:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--brown);font-family:Tahoma,Arial,sans-serif}
+header{background:var(--blue);color:var(--cream);padding:20px;text-align:center}
+header h1{font-size:38px;margin:0}
+header p{margin:6px;font-size:14px;letter-spacing:1px}
+main{max-width:1050px;margin:auto;padding:22px}
+.hero{text-align:center;padding:55px 15px}
+.hero h2{font-size:36px}
+.hero p{line-height:2}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:15px 22px}
+.primary{background:var(--blue);color:white;font-weight:bold}
+.secondary{background:#e8d7b5;color:var(--brown)}
+nav{display:flex;gap:12px;justify-content:center;margin:20px 0;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+.product{background:var(--white);border-radius:20px;padding:18px;text-align:center;box-shadow:0 3px 12px #38291f12}
+.art{height:135px;background:#e2e8e9;border-radius:15px;display:grid;place-items:center;font-size:65px}
+.product h3{font-size:20px;margin-bottom:7px}
+.product p{color:#65584b;font-size:13px;min-height:36px}
+.price{font-size:22px;font-weight:bold;margin:15px}
+.product button{width:100%}
+.cart{background:var(--white);border-radius:20px;padding:22px;margin-top:24px}
+.cart-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ddd;padding:12px 0;flex-wrap:wrap}
+.qty{display:flex;align-items:center;gap:12px}
+.qty button{padding:8px 14px;background:#e8d7b5}
+.total{font-size:25px;font-weight:bold;text-align:left;margin:25px 0}
+.notice{background:#fff0cb;padding:13px;border-radius:12px;margin:18px 0;font-size:14px}
+footer{text-align:center;padding:30px;color:var(--blue)}
+.hidden{display:none}
+#success{text-align:center;padding:55px 15px}
+#success h2{font-size:32px}
+@media(min-width:800px){main{padding:35px}.hero{padding:85px 20px}}
+</style>
+</head>
+<body>
+<header>
+<h1>نمار</h1>
+<p>حرفة يبقى أثرها · CRAFT THAT LEAVES A MARK</p>
+</header>
+<main>
+<section id="welcome" class="hero">
+<div style="font-size:80px">🏺</div>
+<h2>حياك في نمار</h2>
+<p>قطع صُنعت يدويًا في السعودية.<br>اختر قطعتك المفضلة وتسوق بكل سهولة.</p>
+<button class="primary" onclick="start()">ابدأ التسوق ←</button>
+</section>
+
+<section id="shop" class="hidden">
+<h2>اختر قطعتك</h2>
+<nav>
+<button class="secondary" onclick="filter('all')">كل المنتجات</button>
+<button class="secondary" onclick="filter('cups')">الأكواب والفخار</button>
+<button class="secondary" onclick="filter('accessories')">الإكسسوارات</button>
+</nav>
+<div id="products" class="grid"></div>
+<div class="cart">
+<h2>🛍️ سلة المشتريات</h2>
+<div id="items">السلة فارغة</div>
+<div id="total" class="total">الإجمالي: 0 ر.س</div>
+<div class="notice">هذه نسخة تجريبية. لا يتم تحصيل أي مبالغ حقيقية.</div>
+<button class="primary" onclick="checkout()">تأكيد الطلب التجريبي</button>
+<button class="secondary" onclick="clearCart()">إفراغ السلة</button>
+</div>
+</section>
+
+<section id="success" class="hidden">
+<div style="font-size:75px">✓</div>
+<h2>شكرًا لاختيارك نمار!</h2>
+<p>تم تسجيل تجربة الطلب بنجاح.</p>
+<p id="orderNumber"></p>
+<p>لم يتم إجراء أي عملية دفع حقيقية.</p>
+<button class="primary" onclick="restart()">طلب جديد</button>
+</section>
+</main>
+<footer>نمار · صناعة يدوية سعودية · @SA.NAMAR</footer>
+<script>
+const products=[
+{id:1,name:"كوب خزفي",price:89,category:"cups",icon:"☕",description:"كوب خزفي مشغول باليد"},
+{id:2,name:"كوب إسبريسو",price:109,category:"cups",icon:"☕",description:"كوب سيراميك مرسوم يدويًا"},
+{id:3,name:"زير فخاري",price:155,category:"cups",icon:"🏺",description:"زير فخار مرسوم يدويًا"},
+{id:4,name:"ميدالية كروشيه",price:35,category:"accessories",icon:"🧶",description:"شغل يد غرزة غرزة"},
+{id:5,name:"ميدالية كروشيه مميزة",price:49,category:"accessories",icon:"🧵",description:"إكسسوار كروشيه مصنوع يدويًا"}
+];
+let cart={};
+function start(){
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("shop").classList.remove("hidden");
+renderProducts(products);
+renderCart();
+}
+function filter(category){
+renderProducts(category==="all"?products:products.filter(p=>p.category===category));
+}
+function renderProducts(list){
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="product">
+<div class="art">${p.icon}</div>
+<h3>${p.name}</h3>
+<p>${p.description}</p>
+<div class="price">${p.price} ر.س</div>
+<button class="primary" onclick="add(${p.id})">+ أضف للسلة</button>
+</div>`).join("");
+}
+function add(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function changeQty(id,delta){
+cart[id]=(cart[id]||0)+delta;
+if(cart[id]<=0)delete cart[id];
+renderCart();
+}
+function renderCart(){
+const selected=products.filter(p=>cart[p.id]);
+document.getElementById("items").innerHTML=selected.length?selected.map(p=>`
+<div class="cart-item">
+<strong>${p.name}</strong>
+<div class="qty">
+<button onclick="changeQty(${p.id},-1)">−</button>
+<span>${cart[p.id]}</span>
+<button onclick="changeQty(${p.id},1)">+</button>
+</div>
+<span>${p.price*cart[p.id]} ر.س</span>
+</div>`).join(""):"السلة فارغة";
+const total=selected.reduce((sum,p)=>sum+p.price*cart[p.id],0);
+document.getElementById("total").textContent="الإجمالي: "+total+" ر.س";
+}
+function clearCart(){cart={};renderCart()}
+function checkout(){
+if(!Object.keys(cart).length){alert("اختر منتجًا أولًا");return}
+document.getElementById("shop").classList.add("hidden");
+document.getElementById("success").classList.remove("hidden");
+document.getElementById("orderNumber").textContent="رقم الطلب التجريبي: NM-"+Date.now().toString().slice(-6);
+cart={};
+}
+function restart(){
+document.getElementById("success").classList.add("hidden");
+document.getElementById("welcome").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
